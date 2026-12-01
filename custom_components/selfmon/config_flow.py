@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 import re
 from typing import Any
@@ -443,7 +444,10 @@ class SelfMonOptionsFlow(config_entries.OptionsFlow):
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""
         self._config_entry = config_entry
-        self._sensors = dict(config_entry.data.get(CONF_SENSORS, {}))
+        # Deep copy: the per-sensor dicts must not be the same objects as in
+        # config_entry.data, or editing them changes the entry in place and
+        # async_update_entry() sees no difference (nothing saved, no reload).
+        self._sensors = copy.deepcopy(dict(config_entry.data.get(CONF_SENSORS, {})))
         self._sensor_keys: list[str] = []
         self._current_sensor_index: int = 0
 
