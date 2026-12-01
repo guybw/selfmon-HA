@@ -43,7 +43,7 @@ This integration may be added to HACS in the future.
 
 ### Step 1: Module Discovery
 
-When you add the integration, it will automatically search for VMOD modules on your MQTT broker by subscribing to `selfmon/vmod.#`.
+When you add the integration, it will automatically search for VMOD modules on your MQTT broker by listening for VMOD topics under `selfmon/` (e.g. `selfmon/vmod.010aa1/version`).
 
 - If **one module** is found, it proceeds automatically
 - If **multiple modules** are found, you'll select which one to configure

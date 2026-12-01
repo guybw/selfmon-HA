@@ -109,16 +109,16 @@ class SelfMonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._discovered_modules.add(match.group(1))
                 _LOGGER.debug("Discovered module: %s from topic: %s", match.group(1), topic)
 
-        # Subscribe to multiple patterns to increase chance of discovery
-        # Some topics may have retained messages
+        # Subscribe to a few per-module topics; version and temperature are
+        # retained, heartbeat is published regularly. MQTT wildcards must
+        # occupy a whole topic level, so "selfmon/vmod.+/..." is not a valid
+        # filter: paho rejects it inside Home Assistant's batched subscribe,
+        # which also drops the valid filters in the same batch. Use "+" for
+        # the whole module level and let the regex above pick out VMODs.
         subscribe_patterns = [
-            "selfmon/vmod.+/temperature",
-            "selfmon/vmod.+/version", 
-            "selfmon/vmod.+/heartbeat",
-            "selfmon/vmod.+/vkp/display/#",
-            "selfmon/vmod.+/prio/#",
-            "selfmon/vmod.+/vrio/#",
-            "selfmon/#",
+            "selfmon/+/version",
+            "selfmon/+/temperature",
+            "selfmon/+/heartbeat",
         ]
         
         unsubscribes = []
